@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#09090E" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>3 AM Brain Static · Ruido Mental de las 3 AM</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Compact Top Bar -->
+    <header class="top-bar">
+      <div class="brand-group">
+        <button id="btnGallery" class="brand-pill" aria-label="Cambiar lámina">
+          <span class="brand-dot"></span>
+          <span class="brand-title">3AM</span>
+          <span id="currentWorldShort" class="brand-page-tag">M4 · Tapiz</span>
+          <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+      </div>
+
+      <div class="top-actions">
+        <button id="btnUndo" class="icon-btn" title="Deshacer" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+        </button>
+        <button id="btnRedo" class="icon-btn" title="Rehacer" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg>
+        </button>
+        <button id="btnXray" class="pill-btn xray-btn" title="Linterna Rayos-X">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/><path d="M11 8v6M8 11h6"/></svg>
+          <span id="labelXray">Rayos-X</span>
+          <span id="xrayCounter" class="badge-mini">0/5</span>
+        </button>
+        <button id="btnSave" class="icon-btn" title="Guardar dibujo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        </button>
+        <button id="btnClear" class="icon-btn danger-hover" title="Limpiar lámina">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+        </button>
+        <button id="btnLang" class="lang-btn" title="Idioma / Language">ES</button>
+      </div>
+    </header>
+
+    <!-- Main Interactive Canvas Stage -->
+    <main class="stage-container">
+      <div id="stage" class="canvas-stage"></div>
+
+      <!-- Subtle floating status / hint pill -->
+      <div id="hintBanner" class="hint-banner"></div>
+
+      <!-- Floating X-Ray discovery card -->
+      <div id="secretCard" class="secret-card hidden">
+        <div class="secret-card-head">
+          <span class="secret-tag">✦ RAYOS-X</span>
+          <span id="secretCardCount" class="secret-count">1/5</span>
+        </div>
+        <h3 id="secretCardTitle"></h3>
+        <p id="secretCardNote"></p>
+      </div>
+
+      <!-- Compact floating zoom controls (visible on zoom or desktop) -->
+      <div class="zoom-controls">
+        <button id="btnZoomIn" class="zoom-btn" aria-label="Zoom in">+</button>
+        <button id="btnZoomReset" class="zoom-btn zoom-readout">1:1</button>
+        <button id="btnZoomOut" class="zoom-btn" aria-label="Zoom out">−</button>
+      </div>
+    </main>
+
+    <!-- Tactile Bottom Tool Dock -->
+    <footer class="dock">
+      <!-- Row 1: Brush types + Stay inside lines toggle + Size -->
+      <div class="dock-row tools-row">
+        <div class="tool-strip" id="toolStrip">
+          <button class="tool-btn active" data-tool="marker">
+            <span class="tool-ico">🖊️</span>
+            <span class="tool-lbl" data-i18n-tool="marker">Plumón</span>
+          </button>
+          <button class="tool-btn" data-tool="crayon">
+            <span class="tool-ico">🖍️</span>
+            <span class="tool-lbl" data-i18n-tool="crayon">Crayola</span>
+          </button>
+          <button class="tool-btn" data-tool="pencil">
+            <span class="tool-ico">✏️</span>
+            <span class="tool-lbl" data-i18n-tool="pencil">Lápiz</span>
+          </button>
+          <button class="tool-btn" data-tool="brush">
+            <span class="tool-ico">🖌️</span>
+            <span class="tool-lbl" data-i18n-tool="brush">Pincel</span>
+          </button>
+          <button class="tool-btn" data-tool="fill">
+            <span class="tool-ico">🪣</span>
+            <span class="tool-lbl" data-i18n-tool="fill">Relleno</span>
+          </button>
+          <button class="tool-btn" data-tool="eraser">
+            <span class="tool-ico">🧼</span>
+            <span class="tool-lbl" data-i18n-tool="eraser">Goma</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Row 2: Stay-in-lines lock + Brush Size Slider + Palette selector -->
+      <div class="dock-row controls-row">
+        <button id="btnInsideLines" class="lock-pill active" aria-pressed="true">
+          <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span id="labelInsideLines">Sin salir de la raya</span>
+        </button>
+
+        <div class="size-control">
+          <span class="size-preview-wrap"><span id="sizeDot" class="size-dot"></span></span>
+          <input id="sizeSlider" type="range" min="10" max="86" value="36" aria-label="Grosor del trazo" />
+        </div>
+
+        <button id="btnPaletteCycle" class="palette-pill" title="Cambiar paleta">
+          <span id="paletteName">Ansiedad Neón</span>
+          <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+      </div>
+
+      <!-- Row 3: Color Swatches + Free Color Picker -->
+      <div class="dock-row swatches-row">
+        <div id="swatchStrip" class="swatch-strip"></div>
+        <label class="custom-color-wrap" title="Color personalizado">
+          <input id="customColorInput" type="color" value="#FF2A85" />
+          <span class="custom-color-ring">+</span>
+        </label>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Slide-Up Gallery Drawer (4 Free Pilot Worlds + Locked Vol. 1 Previews) -->
+  <div id="galleryModal" class="modal-backdrop hidden">
+    <div class="modal-sheet">
+      <div class="modal-handle"></div>
+      <div class="modal-header">
+        <div>
+          <h2 id="galleryTitle">Catálogo Piloto · Vol. 1</h2>
+          <p id="gallerySub">4 láminas gratis para probar con el dedo</p>
+        </div>
+        <button id="btnCloseGallery" class="icon-btn" aria-label="Cerrar">✕</button>
+      </div>
+      <div id="galleryGrid" class="gallery-grid"></div>
+      <div class="modal-footer-cta">
+        <button id="btnOpenUnlockFromGallery" class="cta-primary-btn">
+          <span>📘 Amazon KDP / ✨ 3 AM Club</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dual Monetization Modal (Amazon KDP Paperback vs. 3 AM Club Subscription) -->
+  <div id="unlockModal" class="modal-backdrop hidden">
+    <div class="modal-sheet unlock-sheet">
+      <div class="modal-handle"></div>
+      <div class="modal-header">
+        <div>
+          <h2 id="unlockCtaTitle">¿Te enganchó pintar a las 3 AM?</h2>
+          <p id="unlockCtaSub"></p>
+        </div>
+        <button id="btnCloseUnlock" class="icon-btn" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="offer-cards">
+        <div class="offer-card amazon-card">
+          <div class="offer-top">
+            <span class="offer-badge">AMAZON KDP</span>
+            <span id="amazonPrice" class="offer-price">$10.99 USD</span>
+          </div>
+          <h3 id="amazonTitle">Libro Físico en Amazon KDP</h3>
+          <p id="amazonDesc"></p>
+          <button id="btnAmazonDemo" class="offer-btn amazon-btn"></button>
+        </div>
+
+        <div class="offer-card club-card">
+          <div class="offer-top">
+            <span class="offer-badge club-badge">ONLINE · ILIMITADO</span>
+            <span id="clubPrice" class="offer-price">$4.99 / mes</span>
+          </div>
+          <h3 id="clubTitle">Suscripción Digital "3 AM Club"</h3>
+          <p id="clubDesc"></p>
+          <button id="btnClubDemo" class="offer-btn club-btn"></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+services:
+  3am-brain-static:
+    build: .
+    container_name: 3am-brain-static
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8095:80"
